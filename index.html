@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>Рачёт_бензина</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * {
             margin: 0;
@@ -16,7 +14,7 @@
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             background: #eef2f5;
-            padding: 20px;
+            padding: 16px;
             color: #1a2c3e;
         }
 
@@ -34,6 +32,8 @@
         .map-panel {
             flex: 2;
             min-width: 280px;
+            display: flex;
+            flex-direction: column;
         }
 
         .info-panel {
@@ -192,7 +192,7 @@
         }
 
         .route-list {
-            max-height: 220px;
+            max-height: 210px;
             overflow-y: auto;
             margin-bottom: 12px;
         }
@@ -244,9 +244,8 @@
             display: none;
         }
 
-        hr {
-            margin: 8px 0;
-            border-color: #eef2f5;
+        .route-card {
+            margin-top: 0;
         }
     </style>
 </head>
@@ -257,7 +256,38 @@
             <div id="map"></div>
             <div class="button-group">
                 <button id="myLocationBtn" class="location">Моё местоположение</button>
+                <button id="routeFromLocationBtn" class="location">Построить от моего местоположения</button>
                 <button id="clearPointsBtn" class="secondary">Очистить точки</button>
+            </div>
+            
+            <div class="card route-card">
+                <h3>Маршрут</h3>
+                <div class="result-grid">
+                    <div class="result-item"><span class="result-label">Расстояние</span><span class="result-value" id="distance">—</span></div>
+                    <div class="result-item"><span class="result-label">Время в пути</span><span class="result-value" id="travelTime">—</span></div>
+                    <div class="result-item"><span class="result-label">Средняя скорость</span><span class="result-value" id="avgSpeed">—</span></div>
+                    <div class="result-item"><span class="result-label">Расход (л/100 км)</span><span class="result-value" id="finalConsumption">—</span></div>
+                    <div class="result-item"><span class="result-label">Топливо за поездку</span><span class="result-value" id="fuelLiters">—</span></div>
+                    <div class="result-item"><span class="result-label">Затраты на топливо</span><span class="result-value fuel-cost" id="fuelCost">—</span></div>
+                </div>
+                <div id="routeError" class="error-message">Не удалось построить маршрут. Попробуйте другие точки.</div>
+                <button id="buildRouteBtn">Построить маршрут</button>
+                <button id="saveRouteBtn" class="secondary" style="margin-top: 8px;">Сохранить поездку</button>
+            </div>
+
+            <div class="card">
+                <h3>Маршрутный лист</h3>
+                <div id="routeList" class="route-list">
+                    <div style="text-align: center; padding: 20px; color: #8ba0b5;">Нет поездок</div>
+                </div>
+                <div id="totalSummary" class="total-summary" style="display: none;">
+                    <div style="display: flex; justify-content: space-between;"><span>Всего километров</span><span id="totalDistance">0</span></div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 6px;"><span>Всего затраты</span><span id="totalCost">0 ₽</span></div>
+                </div>
+                <div class="flex-buttons">
+                    <button id="clearTripsBtn" class="secondary">Очистить лист</button>
+                    <button id="printBtn" class="secondary">Печать</button>
+                </div>
             </div>
         </div>
 
@@ -314,39 +344,11 @@
                 <div style="font-size: 0.75rem; font-weight: 500;">До следующего ТО (каждые 10 000 км)</div>
                 <div class="to-number" id="toDistance">— км</div>
             </div>
-
-            <div class="card">
-                <h3>Маршрут</h3>
-                <div class="result-grid">
-                    <div class="result-item"><span class="result-label">Расстояние</span><span class="result-value" id="distance">—</span></div>
-                    <div class="result-item"><span class="result-label">Время в пути</span><span class="result-value" id="travelTime">—</span></div>
-                    <div class="result-item"><span class="result-label">Средняя скорость</span><span class="result-value" id="avgSpeed">—</span></div>
-                    <div class="result-item"><span class="result-label">Расход (л/100 км)</span><span class="result-value" id="finalConsumption">—</span></div>
-                    <div class="result-item"><span class="result-label">Топливо за поездку</span><span class="result-value" id="fuelLiters">—</span></div>
-                    <div class="result-item"><span class="result-label">Затраты на топливо</span><span class="result-value fuel-cost" id="fuelCost">—</span></div>
-                </div>
-                <div id="routeError" class="error-message">Не удалось построить маршрут. Попробуйте другие точки.</div>
-                <button id="buildRouteBtn">Построить маршрут</button>
-                <button id="saveRouteBtn" class="secondary" style="margin-top: 8px;">Сохранить поездку</button>
-            </div>
-
-            <div class="card">
-                <h3>Маршрутный лист</h3>
-                <div id="routeList" class="route-list">
-                    <div style="text-align: center; padding: 20px; color: #8ba0b5;">Нет поездок</div>
-                </div>
-                <div id="totalSummary" class="total-summary" style="display: none;">
-                    <div style="display: flex; justify-content: space-between;"><span>Всего километров</span><span id="totalDistance">0</span></div>
-                    <div style="display: flex; justify-content: space-between; margin-top: 6px;"><span>Всего затраты</span><span id="totalCost">0 ₽</span></div>
-                </div>
-                <div class="flex-buttons">
-                    <button id="clearTripsBtn" class="secondary">Очистить лист</button>
-                    <button id="printBtn" class="secondary">Печать</button>
-                </div>
-            </div>
         </div>
     </div>
 </div>
+
+<script src="https://api-maps.yandex.ru/2.1/?apikey=YOUR_YANDEX_API_KEY&lang=ru_RU"></script>
 
 <script>
     let enginePower = 150;
@@ -356,10 +358,10 @@
     let currentMileage = 48750;
     
     let map;
-    let fromMarker = null, toMarker = null;
-    let fromLat = null, fromLng = null;
-    let toLat = null, toLng = null;
-    let myLocationMarker = null;
+    let fromPlacemark = null, toPlacemark = null;
+    let fromCoords = null, toCoords = null;
+    let myLocationPlacemark = null;
+    let myLocationCoords = null;
     let trips = [];
     let currentRouteData = null;
     
@@ -381,7 +383,7 @@
     }
     
     function loadData() {
-        const saved = localStorage.getItem("auto_route_final_v2");
+        const saved = localStorage.getItem("auto_route_yandex");
         if (saved) {
             const data = JSON.parse(saved);
             enginePower = data.enginePower ?? 150;
@@ -400,7 +402,7 @@
     }
     
     function saveData() {
-        localStorage.setItem("auto_route_final_v2", JSON.stringify({
+        localStorage.setItem("auto_route_yandex", JSON.stringify({
             enginePower, baseFuelRate, fuelPrice, lastTO, currentMileage, trips
         }));
     }
@@ -421,16 +423,6 @@
         saveData();
         updateTO();
         alert("Пробег ТО обновлён");
-    }
-    
-    function createMarker(lat, lng, color, text) {
-        return L.circleMarker([lat, lng], {
-            radius: 10,
-            fillColor: color,
-            color: "white",
-            weight: 2,
-            fillOpacity: 0.9
-        }).bindTooltip(text, { permanent: false, direction: "top" });
     }
     
     function renderTrips() {
@@ -475,21 +467,20 @@
         });
     }
     
-    async function buildRoute() {
-        if (!fromLat || !toLat) {
-            alert("Поставьте точки А и Б на карте");
-            return;
-        }
+    async function performRouteCalculation(fromLat, fromLng, toLat, toLng) {
         const btn = document.getElementById("buildRouteBtn");
         btn.innerHTML = "Загрузка...";
         btn.disabled = true;
+        
         try {
             const url = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=false`;
             const response = await fetch(url);
             const data = await response.json();
+            
             if (data.code !== "Ok" || !data.routes || data.routes.length === 0) {
                 throw new Error("Маршрут не найден");
             }
+            
             const distanceMeters = data.routes[0].distance;
             const distanceKm = distanceMeters / 1000;
             const timeSeconds = data.routes[0].duration;
@@ -525,6 +516,37 @@
             btn.innerHTML = "Построить маршрут";
             btn.disabled = false;
         }
+    }
+    
+    async function buildRoute() {
+        if (!fromCoords || !toCoords) {
+            alert("Поставьте точки А и Б на карте");
+            return;
+        }
+        await performRouteCalculation(fromCoords[0], fromCoords[1], toCoords[0], toCoords[1]);
+    }
+    
+    async function buildRouteFromMyLocation() {
+        if (!myLocationCoords) {
+            alert("Сначала определите ваше местоположение (кнопка 'Моё местоположение')");
+            return;
+        }
+        if (!toCoords) {
+            alert("Поставьте точку Б (назначение) на карте");
+            return;
+        }
+        
+        fromCoords = myLocationCoords;
+        if (fromPlacemark) map.geoObjects.remove(fromPlacemark);
+        fromPlacemark = new ymaps.Placemark(fromCoords, {
+            balloonContent: "Точка отправления (моё местоположение)"
+        }, {
+            preset: "islands#blueCircleDotIcon",
+            iconColor: "#0054b3"
+        });
+        map.geoObjects.add(fromPlacemark);
+        
+        await performRouteCalculation(fromCoords[0], fromCoords[1], toCoords[0], toCoords[1]);
     }
     
     function saveCurrentRoute() {
@@ -572,7 +594,7 @@
         trips.forEach(trip => {
             totalDist += trip.distance;
             totalCost += trip.fuelCost;
-            rows += `<tr><td>${trip.date}</td><td>${trip.distance.toFixed(1)} км</p><td>${trip.time} мин</p><td>${trip.fuelLiters.toFixed(1)} л</p><td>${trip.fuelCost.toFixed(2)} ₽</p></tr>`;
+            rows += `<tr><td>${trip.date}</td><td>${trip.distance.toFixed(1)} км</td><td>${trip.time} мин</td><td>${trip.fuelLiters.toFixed(1)} л</td><td>${trip.fuelCost.toFixed(2)} ₽</td></tr>`;
         });
         const win = window.open("", "_blank");
         win.document.write(`
@@ -585,7 +607,7 @@
             <p>Дата: ${new Date().toLocaleString()}</p>
             <table><thead><tr><th>Дата</th><th>Расстояние</th><th>Время</th><th>Топливо</th><th>Затраты</th></tr></thead>
             <tbody>${rows}</tbody>
-            <tfoot><tr class="total"><td><strong>ИТОГО</strong></p><td><strong>${totalDist.toFixed(1)} км</strong></p><td></p><td></p><td><strong>${totalCost.toFixed(2)} ₽</strong></p></tr></tfoot>
+            <tfoot><tr class="total"><td><strong>ИТОГО</strong></td><td><strong>${totalDist.toFixed(1)} км</strong></td><td></td><td></td><td><strong>${totalCost.toFixed(2)} ₽</strong></td></tr></tfoot>
             </table>
             <p>Подпись водителя: _______________</p><p>Подпись бухгалтера: _______________</p>
             </body></html>
@@ -594,30 +616,51 @@
         win.print();
     }
     
-    function initMap() {
-        map = L.map('map').setView([59.937, 30.313], 12);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-        map.on('click', (e) => {
-            const lat = e.latlng.lat, lng = e.latlng.lng;
-            if (!fromLat) {
-                fromLat = lat; fromLng = lng;
-                if (fromMarker) map.removeLayer(fromMarker);
-                fromMarker = createMarker(fromLat, fromLng, "#0054b3", "A");
-                fromMarker.addTo(map);
-            } else if (!toLat) {
-                toLat = lat; toLng = lng;
-                if (toMarker) map.removeLayer(toMarker);
-                toMarker = createMarker(toLat, toLng, "#ff8c00", "B");
-                toMarker.addTo(map);
-            } else alert("Очистите точки");
+    function initYandexMap() {
+        ymaps.ready(() => {
+            map = new ymaps.Map("map", {
+                center: [59.937, 30.313],
+                zoom: 12,
+                controls: ["zoomControl", "fullscreenControl"]
+            });
+            
+            map.events.add("click", (e) => {
+                const coords = e.get("coords");
+                
+                if (!fromCoords) {
+                    fromCoords = coords;
+                    if (fromPlacemark) map.geoObjects.remove(fromPlacemark);
+                    fromPlacemark = new ymaps.Placemark(fromCoords, {
+                        balloonContent: "Точка отправления"
+                    }, {
+                        preset: "islands#blueCircleDotIcon",
+                        iconColor: "#0054b3"
+                    });
+                    map.geoObjects.add(fromPlacemark);
+                } else if (!toCoords) {
+                    toCoords = coords;
+                    if (toPlacemark) map.geoObjects.remove(toPlacemark);
+                    toPlacemark = new ymaps.Placemark(toCoords, {
+                        balloonContent: "Точка назначения"
+                    }, {
+                        preset: "islands#orangeCircleDotIcon",
+                        iconColor: "#ff8c00"
+                    });
+                    map.geoObjects.add(toPlacemark);
+                } else {
+                    alert("Очистите точки");
+                }
+            });
         });
     }
     
     function clearPoints() {
-        fromLat = null; fromLng = null; toLat = null; toLng = null;
-        if (fromMarker) map.removeLayer(fromMarker);
-        if (toMarker) map.removeLayer(toMarker);
-        fromMarker = null; toMarker = null;
+        fromCoords = null;
+        toCoords = null;
+        if (fromPlacemark) map.geoObjects.remove(fromPlacemark);
+        if (toPlacemark) map.geoObjects.remove(toPlacemark);
+        fromPlacemark = null;
+        toPlacemark = null;
         document.getElementById("routeError").style.display = "none";
         currentRouteData = null;
         document.getElementById("distance").innerHTML = "—";
@@ -629,20 +672,22 @@
     }
     
     function getMyLocation() {
-        if (!navigator.geolocation) { alert("Геолокация не поддерживается"); return; }
+        if (!navigator.geolocation) {
+            alert("Геолокация не поддерживается");
+            return;
+        }
         navigator.geolocation.getCurrentPosition(
             (pos) => {
-                const lat = pos.coords.latitude, lng = pos.coords.longitude;
-                map.setView([lat, lng], 14);
-                if (myLocationMarker) map.removeLayer(myLocationMarker);
-                myLocationMarker = createMarker(lat, lng, "#2ecc71", "Вы здесь");
-                myLocationMarker.addTo(map);
-                if (!fromLat) {
-                    fromLat = lat; fromLng = lng;
-                    if (fromMarker) map.removeLayer(fromMarker);
-                    fromMarker = createMarker(fromLat, fromLng, "#0054b3", "A");
-                    fromMarker.addTo(map);
-                }
+                myLocationCoords = [pos.coords.latitude, pos.coords.longitude];
+                map.setCenter(myLocationCoords, 14);
+                if (myLocationPlacemark) map.geoObjects.remove(myLocationPlacemark);
+                myLocationPlacemark = new ymaps.Placemark(myLocationCoords, {
+                    balloonContent: "Вы здесь"
+                }, {
+                    preset: "islands#greenCircleDotIcon",
+                    iconColor: "#2ecc71"
+                });
+                map.geoObjects.add(myLocationPlacemark);
             },
             (err) => alert("Не удалось определить местоположение: " + err.message)
         );
@@ -674,10 +719,11 @@
     document.getElementById("printBtn").addEventListener("click", printTrips);
     document.getElementById("clearPointsBtn").addEventListener("click", clearPoints);
     document.getElementById("myLocationBtn").addEventListener("click", getMyLocation);
+    document.getElementById("routeFromLocationBtn").addEventListener("click", buildRouteFromMyLocation);
     document.getElementById("resetTOBtn").addEventListener("click", resetTO);
     
-    initMap();
     loadData();
+    initYandexMap();
     initControls();
 </script>
 </body>
