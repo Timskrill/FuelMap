@@ -1,0 +1,15 @@
+{
+    "name": "FuelMap",
+    "short_name": "FuelMap",
+    "start_url": "/index.html",
+    "display": "standalone",
+    "background_color": "#0054b3",
+    "theme_color": "#0054b3",
+    "icons": [
+        {
+            "src": "/icons/icon.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

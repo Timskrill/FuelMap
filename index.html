@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>FuelMap</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0054b3">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FuelMap">
+    <link rel="apple-touch-icon" href="icons/icon.png">
     <style>
         * {
             margin: 0;
@@ -356,7 +362,6 @@
                 <button id="myLocationBtn" class="location">Моё местоположение</button>
                 <button id="clearPointsBtn" class="secondary">Очистить точки</button>
             </div>
-            
             <div class="card">
                 <h3>Маршрут</h3>
                 <div class="result-grid">
@@ -370,7 +375,6 @@
                 <button id="buildRouteBtn">Построить маршрут</button>
                 <button id="saveRouteBtn" class="secondary" style="margin-top: 8px;">Сохранить поездку</button>
             </div>
-
             <div class="card">
                 <h3>Маршрутный лист</h3>
                 <div id="routeList" class="route-list">
@@ -386,7 +390,6 @@
                 </div>
             </div>
         </div>
-
         <div class="info-panel">
             <div class="fuel-card">
                 <h3>ОСТАТОК ТОПЛИВА</h3>
@@ -402,7 +405,6 @@
                     <input type="range" id="fuelSlider" min="0" max="100" step="1" value="0">
                 </div>
             </div>
-
             <div class="card">
                 <h3>Автомобиль</h3>
                 <div class="mileage-display">
@@ -443,7 +445,6 @@
                 </div>
                 <button id="saveSettingsBtn" class="secondary">Сохранить</button>
             </div>
-
             <div class="card">
                 <h3>Дорожная ситуация</h3>
                 <select id="trafficLevel">
@@ -454,30 +455,23 @@
                 </select>
                 <div class="traffic-hint">Выбранный процент прибавляется к времени в пути</div>
             </div>
-
             <div class="to-block">
                 <div style="font-size: 0.75rem; font-weight: 500;">ДО СЛЕДУЮЩЕГО ТО (каждые 10 000 км)</div>
                 <div class="to-number" id="toDistance">— км</div>
             </div>
-
             <div class="center-button">
                 <button id="resetAllDataBtn" class="reset-all-btn">Полный сброс всех данных</button>
             </div>
         </div>
     </div>
 </div>
-
-<script src="https://api-maps.yandex.ru/2.1/?apikey=YOUR_YANDEX_API_KEY&lang=ru_RU"></script>
-
+<script src="https://api-maps.yandex.ru/2.1/?apikey=39bb5682-eeca-4db0-810c-4ac4a8c187ed&lang=ru_RU"></script>
 <script>
-    // Параметры автомобиля
     let baseFuelRate = 0;
     let fuelPrice = 0;
     let tankVolume = 0;
     let fuelRemaining = 0;
-    let currentMileage = 0;   // текущий пробег
-    
-    // Карта и маршруты
+    let currentMileage = 0;
     let map;
     let fromPlacemark = null, toPlacemark = null;
     let fromCoords = null, toCoords = null;
@@ -485,7 +479,6 @@
     let trips = [];
     let currentRouteData = null;
     
-    // Функция расчёта остатка до ТО (каждые 10000 км), округление до целых
     function getRemainingToTO() {
         if (currentMileage <= 0) return 0;
         let remainder = currentMileage % 10000;
@@ -521,7 +514,6 @@
         document.getElementById("fuelBarFill").style.width = percent + "%";
         const slider = document.getElementById("fuelSlider");
         if (slider) slider.value = percent;
-        
         const warningDiv = document.getElementById("fuelWarning");
         if (fuelRemaining <= 5) {
             warningDiv.innerHTML = "КРИТИЧЕСКИ МАЛО! СРОЧНО ЗАПРАВЬТЕСЬ!";
@@ -592,15 +584,12 @@
         let newFuelPrice = parseFloat(document.getElementById("fuelPrice").value);
         let newTank = parseFloat(document.getElementById("tankVolume").value);
         let newMileage = parseFloat(document.getElementById("currentMileageInput").value);
-        
         baseFuelRate = isNaN(newBase) ? 0 : Math.max(0, newBase);
         fuelPrice = isNaN(newFuelPrice) ? 0 : Math.max(0, newFuelPrice);
         tankVolume = isNaN(newTank) ? 0 : Math.max(0, newTank);
         if (!isNaN(newMileage) && newMileage >= 0) currentMileage = newMileage;
-        
         if (tankVolume > 0 && fuelRemaining > tankVolume) fuelRemaining = tankVolume;
         if (tankVolume <= 0) fuelRemaining = 0;
-        
         saveData();
         updateMileageDisplay();
         updateFuelDisplay();
@@ -630,13 +619,11 @@
     function renderTrips() {
         const container = document.getElementById("routeList");
         const totalSummary = document.getElementById("totalSummary");
-        
         if (!trips.length) {
             container.innerHTML = '<div style="text-align: center; padding: 20px; color: #8ba0b5;">Нет поездок</div>';
             totalSummary.style.display = "none";
             return;
         }
-        
         let totalDist = 0;
         let totalCost = 0;
         container.innerHTML = trips.map((trip, index) => {
@@ -652,11 +639,9 @@
                 </div>
             `;
         }).join('');
-        
         totalSummary.style.display = "block";
         document.getElementById("totalDistance").innerHTML = Math.round(totalDist) + " км";
         document.getElementById("totalCost").innerHTML = totalCost.toFixed(2) + " ₽";
-        
         document.querySelectorAll('.delete-route').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const index = parseInt(btn.getAttribute('data-index'));
@@ -688,39 +673,32 @@
         const btn = document.getElementById("buildRouteBtn");
         btn.innerHTML = "Загрузка...";
         btn.disabled = true;
-        
         try {
             const url = `https://router.project-osrm.org/route/v1/driving/${fromLng},${fromLat};${toLng},${toLat}?overview=false`;
             const response = await fetch(url);
             const data = await response.json();
-            
             if (data.code !== "Ok" || !data.routes || data.routes.length === 0) {
                 throw new Error("Маршрут не найден");
             }
-            
             const distanceMeters = data.routes[0].distance;
             const distanceKm = distanceMeters / 1000;
             const timeSeconds = data.routes[0].duration;
             const timeMinutes = Math.round(timeSeconds / 60);
             const avgSpeedNoTraffic = (distanceKm / (timeSeconds / 3600));
-            
             const trafficCoef = parseFloat(document.getElementById("trafficLevel").value);
             const travelTimeMinutes = Math.round(timeMinutes * trafficCoef);
-            
             const finalConsumption = calculateFuel(avgSpeedNoTraffic, baseFuelRate);
             const fuelLiters = (distanceKm / 100) * finalConsumption;
             let fuelWithTraffic = fuelLiters;
             if (trafficCoef > 1.3) fuelWithTraffic = fuelLiters * 1.1;
             if (trafficCoef > 1.7) fuelWithTraffic = fuelLiters * 1.2;
             const fuelCostRub = fuelWithTraffic * fuelPrice;
-            
             document.getElementById("distance").innerHTML = Math.round(distanceKm) + " км";
             document.getElementById("travelTime").innerHTML = `${travelTimeMinutes} мин`;
             document.getElementById("finalConsumption").innerHTML = `${finalConsumption.toFixed(1)} л/100км`;
             document.getElementById("fuelLiters").innerHTML = `${fuelWithTraffic.toFixed(1)} л`;
             document.getElementById("fuelCost").innerHTML = `${fuelCostRub.toFixed(2)} ₽`;
             document.getElementById("routeError").style.display = "none";
-            
             currentRouteData = {
                 distance: distanceKm,
                 time: travelTimeMinutes,
@@ -757,7 +735,6 @@
             alert(`НЕДОСТАТОЧНО ТОПЛИВА!\nДля поездки нужно ${currentRouteData.fuelLiters.toFixed(1)} л, а в баке ${fuelRemaining.toFixed(1)} л.\nЗаправьтесь перед поездкой.`);
             return;
         }
-        
         const now = new Date();
         const dateStr = now.toLocaleString('ru-RU');
         const trip = {
@@ -777,16 +754,13 @@
         renderTrips();
         updateMileageDisplay();
         updateFuelDisplay();
-        
         const remainingTO = getRemainingToTO();
         let warningMsg = "";
         if (remainingTO === 0) warningMsg = "\n\nВНИМАНИЕ! Пора проходить ТО!";
         else if (remainingTO < 1000) warningMsg = `\n\nСкоро ТО (осталось ${remainingTO} км)`;
-        
         let fuelWarningMsg = "";
         if (fuelRemaining <= 5) fuelWarningMsg = "\n\nКРИТИЧЕСКИ МАЛО ТОПЛИВА! СРОЧНО ЗАПРАВЬТЕСЬ!";
         else if (fuelRemaining <= 10) fuelWarningMsg = `\n\nВ баке осталось ${fuelRemaining.toFixed(1)} л. Рекомендуется заправиться.`;
-        
         alert(`Поездка сохранена\nЗатраты: ${currentRouteData.fuelCost.toFixed(2)} ₽\nПотрачено топлива: ${currentRouteData.fuelLiters.toFixed(1)} л\nОстаток в баке: ${fuelRemaining.toFixed(1)} л${warningMsg}${fuelWarningMsg}`);
     }
     
@@ -807,7 +781,7 @@
         trips.forEach(trip => {
             totalDist += trip.distance;
             totalCost += trip.fuelCost;
-            rows += `<tr>}<td>${trip.date}</td>}<td>${Math.round(trip.distance)} км</td><td>${trip.time} мин</td><td>${trip.fuelLiters.toFixed(1)} л</td><td>${trip.fuelCost.toFixed(2)} ₽</td></tr>`;
+            rows += `<tr>}<td>${trip.date}</td><td>${Math.round(trip.distance)} км</td><td>${trip.time} мин</td><td>${trip.fuelLiters.toFixed(1)} л</td><td>${trip.fuelCost.toFixed(2)} ₽</td></tr>`;
         });
         const win = window.open("", "_blank");
         win.document.write(`
@@ -831,13 +805,17 @@
     }
     
     function initYandexMap() {
-        ymaps.ready(() => {
+        if (typeof ymaps === 'undefined') {
+            console.error('Яндекс.Карты не загрузились');
+            return;
+        }
+        ymaps.ready(function() {
             map = new ymaps.Map("map", {
                 center: [59.937, 30.313],
                 zoom: 12,
                 controls: ["zoomControl", "fullscreenControl"]
             });
-            map.events.add("click", (e) => {
+            map.events.add("click", function(e) {
                 const coords = e.get("coords");
                 if (!fromCoords) {
                     fromCoords = coords;
@@ -878,20 +856,22 @@
             return;
         }
         navigator.geolocation.getCurrentPosition(
-            (pos) => {
+            function(pos) {
                 const coords = [pos.coords.latitude, pos.coords.longitude];
                 map.setCenter(coords, 14);
                 if (myLocationPlacemark) map.geoObjects.remove(myLocationPlacemark);
                 myLocationPlacemark = new ymaps.Placemark(coords, { balloonContent: "Вы здесь" }, { preset: "islands#greenCircleDotIcon", iconColor: "#2ecc71" });
                 map.geoObjects.add(myLocationPlacemark);
             },
-            (err) => alert("Не удалось определить местоположение: " + err.message)
+            function(err) {
+                alert("Не удалось определить местоположение: " + err.message);
+            }
         );
     }
     
     function initControls() {
-        document.querySelectorAll('.inc, .dec').forEach(btn => {
-            btn.addEventListener('click', () => {
+        document.querySelectorAll('.inc, .dec').forEach(function(btn) {
+            btn.addEventListener('click', function() {
                 const target = btn.dataset.target;
                 const step = parseFloat(btn.dataset.step);
                 const min = parseFloat(btn.dataset.min) || 0;
@@ -916,13 +896,11 @@
                 }
             });
         });
-        
         const slider = document.getElementById("fuelSlider");
         if (slider) slider.addEventListener("input", handleFuelSlider);
-        
         const mileageInput = document.getElementById("currentMileageInput");
         if (mileageInput) {
-            mileageInput.addEventListener("change", () => {
+            mileageInput.addEventListener("change", function() {
                 let val = parseFloat(mileageInput.value);
                 if (!isNaN(val) && val >= 0) {
                     currentMileage = val;
@@ -946,6 +924,16 @@
     loadData();
     initYandexMap();
     initControls();
+    
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('/sw.js').then(function(reg) {
+                console.log('Service Worker зарегистрирован');
+            }).catch(function(err) {
+                console.log('Ошибка регистрации Service Worker', err);
+            });
+        });
+    }
 </script>
 </body>
 </html>
