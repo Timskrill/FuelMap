@@ -29,7 +29,7 @@
 
         .app-header {
             background: #0054b3;
-            padding: 10px 24px;
+            padding: 12px 24px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             flex-shrink: 0;
         }
@@ -112,6 +112,7 @@
             background: #eef2f5;
             color: #0054b3;
             border: 1px solid #cbd5e1;
+            box-shadow: none;
         }
         button.secondary:hover {
             background: #e2e8f0;
@@ -242,10 +243,22 @@
             color: white;
             border-left-color: white;
         }
-        .fuel-number {
-            font-size: 2.2rem;
+        .fuel-input {
+            font-size: 2rem;
             font-weight: 800;
-            margin-bottom: 8px;
+            width: 150px;
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 28px;
+            padding: 8px 12px;
+            margin: 8px auto;
+            color: white;
+            display: inline-block;
+        }
+        .fuel-input:focus {
+            outline: none;
+            border-color: #ffd700;
         }
         .fuel-bar-bg {
             background: rgba(255,255,255,0.25);
@@ -266,6 +279,36 @@
             margin-top: 8px;
             color: #ffd700;
             font-weight: 500;
+        }
+
+        .fuel-buttons {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+        .fuel-buttons button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+        .fuel-slider {
+            margin-top: 15px;
+        }
+        .fuel-slider input {
+            width: 100%;
+            cursor: pointer;
+        }
+        .slider-value {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
         }
 
         .result-grid {
@@ -296,29 +339,61 @@
         }
 
         .route-list {
-            max-height: 260px;
+            max-height: 280px;
             overflow-y: auto;
             margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
         .route-item {
+            background: #f8fafc;
             padding: 12px;
-            border-bottom: 1px solid #eef2f5;
-            font-size: 0.8rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.15s;
+        }
+        .route-item:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+        }
+        .route-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transition: background 0.1s;
+            font-weight: 700;
+            color: #0054b3;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
         }
-        .route-item:hover {
-            background: #f8fafc;
+        .route-date {
+            font-size: 0.8rem;
+        }
+        .route-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #334155;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .route-to {
+            font-size: 0.7rem;
+            color: #4a627a;
+            border-top: 1px dashed #e2e8f0;
+            margin-top: 8px;
+            padding-top: 6px;
+            text-align: right;
         }
         .delete-route {
             background: #dc2626;
-            padding: 5px 12px;
+            padding: 4px 12px;
             border-radius: 30px;
             font-size: 0.7rem;
             width: auto;
-            flex: none;
         }
         .delete-route:hover {
             background: #b91c1c;
@@ -332,6 +407,7 @@
             font-size: 0.85rem;
             font-weight: 600;
             border: 1px solid #e2e8f0;
+            margin-top: 12px;
         }
 
         .flex-buttons {
@@ -405,24 +481,6 @@
             opacity: 0.9;
         }
 
-        .fuel-slider {
-            margin-top: 15px;
-            position: relative;
-        }
-        .fuel-slider input {
-            width: 100%;
-            cursor: pointer;
-        }
-        .slider-value {
-            margin-top: 6px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            background: rgba(255,255,255,0.2);
-            display: inline-block;
-            padding: 2px 12px;
-            border-radius: 30px;
-        }
-
         @media (max-width: 800px) {
             .content {
                 flex-direction: column;
@@ -449,11 +507,11 @@
                 <div class="result-grid">
                     <div class="result-item"><span class="result-label">Расстояние</span><span class="result-value" id="distance">—</span></div>
                     <div class="result-item"><span class="result-label">Время в пути</span><span class="result-value" id="travelTime">—</span></div>
-                    <div class="result-item"><span class="result-label">Расход (л/100 км)</span><span class="result-value" id="finalConsumption">—</span></div>
+                    <div class="result-item"><span class="result-label">Расход по маршруту (л/100 км)</span><span class="result-value" id="finalConsumption">—</span></div>
                     <div class="result-item"><span class="result-label">Топливо за поездку</span><span class="result-value" id="fuelLiters">—</span></div>
                     <div class="result-item"><span class="result-label">Затраты на топливо</span><span class="result-value fuel-cost" id="fuelCost">—</span></div>
                 </div>
-                <div id="routeError" class="error-message">Не удалось построить маршрут. Попробуйте другие точки.</div>
+                <div id="routeError" class="error-message"></div>
                 <button id="buildRouteBtn">Построить маршрут</button>
                 <button id="saveRouteBtn" class="secondary" style="margin-top: 10px;">Сохранить поездку</button>
             </div>
@@ -476,7 +534,7 @@
         <div class="info-panel">
             <div class="fuel-card">
                 <h3>ОСТАТОК ТОПЛИВА</h3>
-                <div class="fuel-number" id="fuelRemaining">— л</div>
+                <input type="number" id="fuelRemainingInput" class="fuel-input" step="0.1" min="0" value="0">
                 <div class="fuel-bar-bg">
                     <div class="fuel-bar-fill" id="fuelBarFill"></div>
                 </div>
@@ -485,7 +543,7 @@
                     <button id="setFuelBtn">Установить</button>
                 </div>
                 <div class="fuel-slider">
-                    <input type="range" id="fuelSlider" min="0" max="100" step="1" value="0">
+                    <input type="range" id="fuelSlider" min="0" max="100" step="0.1" value="0">
                     <div class="slider-value" id="sliderPercent">0%</div>
                 </div>
             </div>
@@ -497,27 +555,27 @@
                     <div class="value" id="currentMileageDisplay">0 км</div>
                 </div>
                 <div class="param-row">
-                    <span class="param-label">Расход (л/100 км)</span>
+                    <span class="param-label">Базовый расход (л/100 км)</span>
                     <div class="param-control">
-                        <button class="dec" data-target="baseFuelRate" data-step="0.1" data-min="0.1">−</button>
-                        <input type="number" id="baseFuelRate" step="0.1" min="0.1" placeholder="0" oninput="if(this.value<0.1) this.value=0.1">
-                        <button class="inc" data-target="baseFuelRate" data-step="0.1" data-min="0.1">+</button>
+                        <button class="dec" data-target="baseFuelRate" data-step="0.1" data-min="0">−</button>
+                        <input type="number" id="baseFuelRate" step="0.1" min="0" placeholder="0" oninput="if(this.value<0) this.value=0">
+                        <button class="inc" data-target="baseFuelRate" data-step="0.1" data-min="0">+</button>
                     </div>
                 </div>
                 <div class="param-row">
                     <span class="param-label">Объём бака (л)</span>
                     <div class="param-control">
-                        <button class="dec" data-target="tankVolume" data-step="1" data-min="1">−</button>
-                        <input type="number" id="tankVolume" step="1" min="1" placeholder="0" oninput="if(this.value<1) this.value=1">
-                        <button class="inc" data-target="tankVolume" data-step="1" data-min="1">+</button>
+                        <button class="dec" data-target="tankVolume" data-step="1" data-min="0">−</button>
+                        <input type="number" id="tankVolume" step="1" min="0" placeholder="0" oninput="if(this.value<0) this.value=0">
+                        <button class="inc" data-target="tankVolume" data-step="1" data-min="0">+</button>
                     </div>
                 </div>
                 <div class="param-row">
                     <span class="param-label">Цена топлива (₽/л)</span>
                     <div class="param-control">
-                        <button class="dec" data-target="fuelPrice" data-step="0.1" data-min="0">−</button>
-                        <input type="number" id="fuelPrice" step="0.1" min="0" placeholder="0" oninput="if(this.value<0) this.value=0">
-                        <button class="inc" data-target="fuelPrice" data-step="0.1" data-min="0">+</button>
+                        <button class="dec" data-target="fuelPrice" data-step="0.01" data-min="0">−</button>
+                        <input type="number" id="fuelPrice" step="0.01" min="0" placeholder="0" oninput="if(this.value<0) this.value=0">
+                        <button class="inc" data-target="fuelPrice" data-step="0.01" data-min="0">+</button>
                     </div>
                 </div>
                 <div class="param-row">
@@ -587,12 +645,12 @@
     function updateMileageDisplay() {
         let rounded = Math.round(currentMileage);
         document.getElementById("currentMileageDisplay").innerHTML = rounded + " км";
-        document.getElementById("currentMileageInput").value = currentMileage === 0 ? "" : currentMileage;
+        document.getElementById("currentMileageInput").value = rounded === 0 ? "" : rounded;
         updateTODisplay();
     }
     function updateFuelDisplay() {
         if (tankVolume <= 0) {
-            document.getElementById("fuelRemaining").innerHTML = "— л";
+            document.getElementById("fuelRemainingInput").value = 0;
             document.getElementById("fuelBarFill").style.width = "0%";
             document.getElementById("fuelWarning").innerHTML = "";
             if (document.getElementById("fuelSlider")) document.getElementById("fuelSlider").value = 0;
@@ -600,7 +658,7 @@
             return;
         }
         let roundedFuel = fuelRemaining.toFixed(1);
-        document.getElementById("fuelRemaining").innerHTML = roundedFuel + " л";
+        document.getElementById("fuelRemainingInput").value = roundedFuel;
         const percent = (fuelRemaining / tankVolume) * 100;
         document.getElementById("fuelBarFill").style.width = percent + "%";
         const slider = document.getElementById("fuelSlider");
@@ -615,6 +673,26 @@
             warningDiv.innerHTML = "Низкий уровень топлива! Рекомендуется заправиться.";
         } else {
             warningDiv.innerHTML = "";
+        }
+    }
+    function setFuelFromInput() {
+        let val = parseFloat(document.getElementById("fuelRemainingInput").value);
+        if (isNaN(val)) val = 0;
+        if (tankVolume > 0 && val > tankVolume) val = tankVolume;
+        fuelRemaining = Math.max(0, val);
+        saveData();
+        updateFuelDisplay();
+    }
+    function handleFuelSlider() {
+        if (tankVolume <= 0) return;
+        const slider = document.getElementById("fuelSlider");
+        const percent = parseFloat(slider.value);
+        if (!isNaN(percent)) {
+            fuelRemaining = (percent / 100) * tankVolume;
+            if (fuelRemaining < 0) fuelRemaining = 0;
+            if (fuelRemaining > tankVolume) fuelRemaining = tankVolume;
+            saveData();
+            updateFuelDisplay();
         }
     }
     function setFuelManually() {
@@ -633,18 +711,21 @@
             }
         }
     }
-    function handleFuelSlider() {
-        if (tankVolume <= 0) return;
-        const slider = document.getElementById("fuelSlider");
-        const percent = parseFloat(slider.value);
-        if (!isNaN(percent)) {
-            fuelRemaining = (percent / 100) * tankVolume;
-            if (fuelRemaining < 0) fuelRemaining = 0;
-            if (fuelRemaining > tankVolume) fuelRemaining = tankVolume;
-            document.getElementById("sliderPercent").innerText = Math.round(percent) + "%";
-            saveData();
-            updateFuelDisplay();
-        }
+    function checkRequiredFields() {
+        let missing = [];
+        if (baseFuelRate <= 0) missing.push("базовый расход");
+        if (fuelPrice <= 0) missing.push("цену топлива");
+        if (tankVolume <= 0) missing.push("объём бака");
+        if (currentMileage <= 0) missing.push("текущий пробег");
+        return missing;
+    }
+    function showRouteError(msg) {
+        let errDiv = document.getElementById("routeError");
+        errDiv.innerHTML = msg;
+        errDiv.style.display = "block";
+    }
+    function hideRouteError() {
+        document.getElementById("routeError").style.display = "none";
     }
     function loadData() {
         const saved = localStorage.getItem("fuelmap_data");
@@ -674,10 +755,10 @@
         let newFuelPrice = parseFloat(document.getElementById("fuelPrice").value);
         let newTank = parseFloat(document.getElementById("tankVolume").value);
         let newMileage = parseFloat(document.getElementById("currentMileageInput").value);
-        baseFuelRate = isNaN(newBase) ? 0 : Math.max(0.1, newBase);
+        baseFuelRate = isNaN(newBase) ? 0 : Math.max(0, newBase);
         fuelPrice = isNaN(newFuelPrice) ? 0 : Math.max(0, newFuelPrice);
-        tankVolume = isNaN(newTank) ? 0 : Math.max(1, newTank);
-        if (!isNaN(newMileage) && newMileage >= 0) currentMileage = newMileage;
+        tankVolume = isNaN(newTank) ? 0 : Math.max(0, newTank);
+        if (!isNaN(newMileage) && newMileage >= 0) currentMileage = Math.round(newMileage);
         if (tankVolume > 0 && fuelRemaining > tankVolume) fuelRemaining = tankVolume;
         if (tankVolume <= 0) fuelRemaining = 0;
         saveData();
@@ -716,13 +797,20 @@
         container.innerHTML = trips.map((trip, index) => {
             totalDist += trip.distance;
             totalCost += trip.fuelCost;
+            let remainingAfter = trip.remainingToTO !== undefined ? trip.remainingToTO : 0;
             return `
                 <div class="route-item">
-                    <div>
-                        <div class="route-date">${trip.date}</div>
-                        <div>${Math.round(trip.distance)} км | ${trip.time} мин | ${trip.fuelLiters.toFixed(1)} л</div>
+                    <div class="route-header">
+                        <span class="route-date">${trip.date}</span>
+                        <button class="delete-route" data-index="${index}">✕</button>
                     </div>
-                    <button class="delete-route" data-index="${index}">✕</button>
+                    <div class="route-details">
+                        <span>${Math.round(trip.distance)} км</span>
+                        <span>${trip.time} мин</span>
+                        <span>${trip.fuelLiters.toFixed(2)} л</span>
+                        <span>${trip.fuelCost.toFixed(2)} ₽</span>
+                    </div>
+                    <div class="route-to">Остаток до ТО: ${remainingAfter} км</div>
                 </div>
             `;
         }).join('');
@@ -751,9 +839,10 @@
         return baseRate * speedCoeff;
     }
     async function performRouteCalculation(fromLat, fromLng, toLat, toLng) {
-        if (baseFuelRate <= 0 || fuelPrice <= 0) {
-            alert("Сначала заполните расход и цену топлива в настройках автомобиля.");
-            return;
+        const missing = checkRequiredFields();
+        if (missing.length > 0) {
+            showRouteError(`❌ Для построения маршрута необходимо заполнить: ${missing.join(", ")}.`);
+            return false;
         }
         const btn = document.getElementById("buildRouteBtn");
         btn.innerHTML = "Загрузка...";
@@ -778,32 +867,47 @@
             const fuelCostRub = fuelWithTraffic * fuelPrice;
             document.getElementById("distance").innerHTML = Math.round(distanceKm) + " км";
             document.getElementById("travelTime").innerHTML = `${travelTimeMinutes} мин`;
-            document.getElementById("finalConsumption").innerHTML = `${finalConsumption.toFixed(1)} л/100км`;
-            document.getElementById("fuelLiters").innerHTML = `${fuelWithTraffic.toFixed(1)} л`;
+            document.getElementById("finalConsumption").innerHTML = `${finalConsumption.toFixed(2)} л/100км`;
+            document.getElementById("fuelLiters").innerHTML = `${fuelWithTraffic.toFixed(2)} л`;
             document.getElementById("fuelCost").innerHTML = `${fuelCostRub.toFixed(2)} ₽`;
-            document.getElementById("routeError").style.display = "none";
+            hideRouteError();
             currentRouteData = { distance: distanceKm, time: travelTimeMinutes, fuelLiters: fuelWithTraffic, fuelCost: fuelCostRub };
+            return true;
         } catch (error) {
-            document.getElementById("routeError").style.display = "block";
+            showRouteError("Не удалось построить маршрут. Проверьте точки на карте.");
             currentRouteData = null;
+            return false;
         } finally {
             btn.innerHTML = "Построить маршрут";
             btn.disabled = false;
         }
     }
     async function buildRoute() {
-        if (!fromCoords || !toCoords) { alert("Поставьте точки А и Б на карте"); return; }
+        if (!fromCoords || !toCoords) {
+            showRouteError("Поставьте точки А и Б на карте (кликните два раза).");
+            return;
+        }
         await performRouteCalculation(fromCoords[0], fromCoords[1], toCoords[0], toCoords[1]);
     }
     function saveCurrentRoute() {
         if (!currentRouteData) { alert("Сначала постройте маршрут"); return; }
         if (tankVolume <= 0) { alert("Сначала укажите объём бака в настройках автомобиля."); return; }
-        if (fuelRemaining < currentRouteData.fuelLiters) { alert(`НЕДОСТАТОЧНО ТОПЛИВА! Нужно ${currentRouteData.fuelLiters.toFixed(1)} л, в баке ${fuelRemaining.toFixed(1)} л.`); return; }
+        if (fuelRemaining < currentRouteData.fuelLiters) { alert(`НЕДОСТАТОЧНО ТОПЛИВА! Нужно ${currentRouteData.fuelLiters.toFixed(2)} л, в баке ${fuelRemaining.toFixed(1)} л.`); return; }
         const now = new Date();
-        const trip = { id: Date.now(), date: now.toLocaleString('ru-RU'), distance: currentRouteData.distance, time: currentRouteData.time, fuelLiters: currentRouteData.fuelLiters, fuelCost: currentRouteData.fuelCost };
+        const remainingBefore = getRemainingToTO();
+        const trip = {
+            id: Date.now(),
+            date: now.toLocaleString('ru-RU'),
+            distance: currentRouteData.distance,
+            time: currentRouteData.time,
+            fuelLiters: currentRouteData.fuelLiters,
+            fuelCost: currentRouteData.fuelCost,
+            remainingToTO: remainingBefore
+        };
         trips.unshift(trip);
         if (trips.length > 30) trips.pop();
         currentMileage += currentRouteData.distance;
+        currentMileage = Math.round(currentMileage);
         fuelRemaining -= currentRouteData.fuelLiters;
         if (fuelRemaining < 0) fuelRemaining = 0;
         saveData();
@@ -811,18 +915,134 @@
         updateMileageDisplay();
         updateFuelDisplay();
         const remainingTO = getRemainingToTO();
-        let msg = `Поездка сохранена\nЗатраты: ${currentRouteData.fuelCost.toFixed(2)} ₽\nТопливо: ${currentRouteData.fuelLiters.toFixed(1)} л\nОстаток в баке: ${fuelRemaining.toFixed(1)} л`;
+        let msg = `Поездка сохранена\nЗатраты: ${currentRouteData.fuelCost.toFixed(2)} ₽\nТопливо: ${currentRouteData.fuelLiters.toFixed(2)} л\nОстаток в баке: ${fuelRemaining.toFixed(1)} л`;
         if (remainingTO === 0) msg += "\n\nВНИМАНИЕ! Пора проходить ТО!";
         else if (remainingTO < 1000) msg += `\n\nСкоро ТО (осталось ${remainingTO} км)`;
         if (fuelRemaining <= 5) msg += "\n\nКРИТИЧЕСКИ МАЛО ТОПЛИВА!";
         alert(msg);
     }
     function clearTrips() { if (confirm("Очистить маршрутный лист?")) { trips = []; saveData(); renderTrips(); } }
-    function printTrips() { if (!trips.length) { alert("Нет поездок"); return; } let totalDist=0,totalCost=0,rows=""; trips.forEach(t=>{ totalDist+=t.distance; totalCost+=t.fuelCost; rows+=`</td>${t.date}</td><td>${Math.round(t.distance)} км</p><td>${t.time} мин</p><td>${t.fuelLiters.toFixed(1)} л</p><td>${t.fuelCost.toFixed(2)} ₽</p>`; }); const w=window.open("","_blank"); w.document.write(`<html><head><meta charset="UTF-8"><title>Маршрутный лист</title><style>body{font-family:Arial;padding:20px}h1{color:#0054b3}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px}th{background:#0054b3;color:white}.total{background:#eef2f5;font-weight:bold}</style></head><body><h1>Маршрутный лист</h1><p>Расход: ${baseFuelRate} л/100км | Цена: ${fuelPrice} ₽/л</p><p>Пробег: ${Math.round(currentMileage)} км | До ТО: ${getRemainingToTO()} км</p><p>Топливо: ${fuelRemaining.toFixed(1)} л / ${tankVolume} л</p><tr><thead><tr><th>Дата</th><th>Расстояние</th><th>Время</th><th>Топливо</th><th>Затраты</th></tr></thead><tbody>${rows}</tbody><tfoot><tr class="total"><td>ИТОГО</p>}<strong>${Math.round(totalDist)} км</strong></p>}</p>}</p>}<strong>${totalCost.toFixed(2)} ₽</strong></p>}</tfoot></table><p>Подпись водителя: _______________</p><p>Подпись бухгалтера: _______________</p></body></html>`); w.document.close(); w.print(); }
+    function printTrips() {
+        if (!trips.length) { alert("Нет поездок для печати"); return; }
+        let totalDist = 0, totalCost = 0;
+        let rows = "";
+        trips.forEach(trip => {
+            totalDist += trip.distance;
+            totalCost += trip.fuelCost;
+            rows += `
+                <tr>
+                    <td style="border:1px solid #ccc; padding:8px;">${trip.date}</p></td>
+                    <td style="border:1px solid #ccc; padding:8px;">${Math.round(trip.distance)} км</p></td>
+                    <td style="border:1px solid #ccc; padding:8px;">${trip.time} мин</p></td>
+                    <td style="border:1px solid #ccc; padding:8px;">${trip.fuelLiters.toFixed(2)} л</p></td>
+                    <td style="border:1px solid #ccc; padding:8px;">${trip.fuelCost.toFixed(2)} ₽</p></td>
+                    <td style="border:1px solid #ccc; padding:8px;">${trip.remainingToTO} км</p></td>
+                </tr>
+            `;
+        });
+        const w = window.open("", "_blank");
+        w.document.write(`
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Маршрутный лист</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 20px; }
+                    h1 { color: #0054b3; font-size: 1.8rem; }
+                    .info { margin: 20px 0; padding: 12px; background: #f0f4f9; border-radius: 12px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+                    th { background: #0054b3; color: white; }
+                    .total { font-weight: bold; background: #eef2f5; }
+                    .signature { margin-top: 30px; display: flex; justify-content: space-between; }
+                </style>
+            </head>
+            <body>
+                <h1>FuelMap — Маршрутный лист</h1>
+                <div class="info">
+                    <div><strong>Базовый расход:</strong> ${baseFuelRate.toFixed(2)} л/100км</div>
+                    <div><strong>Цена топлива:</strong> ${fuelPrice.toFixed(2)} ₽/л</div>
+                    <div><strong>Пробег:</strong> ${Math.round(currentMileage)} км</div>
+                    <div><strong>До следующего ТО:</strong> ${getRemainingToTO()} км</div>
+                    <div><strong>Остаток топлива:</strong> ${fuelRemaining.toFixed(1)} л / ${tankVolume} л</div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Дата и время</th><th>Расстояние</th><th>Время</th><th>Топливо</th><th>Затраты</th><th>Остаток до ТО (на момент поездки)</th></tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                    <tfoot>
+                        <tr class="total">
+                            <td><strong>ИТОГО</strong></td>
+                            <td><strong>${Math.round(totalDist)} км</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td><strong>${totalCost.toFixed(2)} ₽</strong></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="signature">
+                    <div>Подпись водителя: _______________</div>
+                    <div>Подпись бухгалтера: _______________</div>
+                </div>
+            </body>
+            </html>
+        `);
+        w.document.close();
+        w.print();
+    }
     function initYandexMap() { if (typeof ymaps === 'undefined') { console.error('Яндекс.Карты не загрузились'); return; } ymaps.ready(()=>{ map = new ymaps.Map("map", { center: [59.937, 30.313], zoom: 12, controls: ["zoomControl","fullscreenControl"] }); map.events.add("click", e=>{ const coords=e.get("coords"); if(!fromCoords){ fromCoords=coords; if(fromPlacemark) map.geoObjects.remove(fromPlacemark); fromPlacemark=new ymaps.Placemark(fromCoords,{balloonContent:"Отправление"},{preset:"islands#blueCircleDotIcon",iconColor:"#0054b3"}); map.geoObjects.add(fromPlacemark); } else if(!toCoords){ toCoords=coords; if(toPlacemark) map.geoObjects.remove(toPlacemark); toPlacemark=new ymaps.Placemark(toCoords,{balloonContent:"Назначение"},{preset:"islands#orangeCircleDotIcon",iconColor:"#ff8c00"}); map.geoObjects.add(toPlacemark); } else alert("Очистите точки"); }); }); }
-    function clearPoints() { fromCoords=null; toCoords=null; if(fromPlacemark) map.geoObjects.remove(fromPlacemark); if(toPlacemark) map.geoObjects.remove(toPlacemark); fromPlacemark=null; toPlacemark=null; document.getElementById("routeError").style.display="none"; currentRouteData=null; document.getElementById("distance").innerHTML="—"; document.getElementById("travelTime").innerHTML="—"; document.getElementById("finalConsumption").innerHTML="—"; document.getElementById("fuelLiters").innerHTML="—"; document.getElementById("fuelCost").innerHTML="—"; }
+    function clearPoints() { fromCoords=null; toCoords=null; if(fromPlacemark) map.geoObjects.remove(fromPlacemark); if(toPlacemark) map.geoObjects.remove(toPlacemark); fromPlacemark=null; toPlacemark=null; hideRouteError(); currentRouteData=null; document.getElementById("distance").innerHTML="—"; document.getElementById("travelTime").innerHTML="—"; document.getElementById("finalConsumption").innerHTML="—"; document.getElementById("fuelLiters").innerHTML="—"; document.getElementById("fuelCost").innerHTML="—"; }
     function getMyLocation() { if(!navigator.geolocation){ alert("Геолокация не поддерживается"); return; } navigator.geolocation.getCurrentPosition(pos=>{ const coords=[pos.coords.latitude,pos.coords.longitude]; map.setCenter(coords,14); if(myLocationPlacemark) map.geoObjects.remove(myLocationPlacemark); myLocationPlacemark=new ymaps.Placemark(coords,{balloonContent:"Вы здесь"},{preset:"islands#greenCircleDotIcon",iconColor:"#2ecc71"}); map.geoObjects.add(myLocationPlacemark); }, err=>alert("Ошибка: "+err.message)); }
-    function initControls() { document.querySelectorAll('.inc, .dec').forEach(btn=>{ btn.addEventListener('click',()=>{ const target=btn.dataset.target; const step=parseFloat(btn.dataset.step); const min=parseFloat(btn.dataset.min)||0; const max=btn.dataset.max?parseFloat(btn.dataset.max):Infinity; let input; if(target==='currentMileage') input=document.getElementById("currentMileageInput"); else input=document.getElementById(target); if(!input) return; let val=parseFloat(input.value)||0; if(btn.classList.contains('inc')) val+=step; else val-=step; if(val<min) val=min; if(val>max) val=max; input.value=val; if(target==='currentMileage'){ currentMileage=val; updateMileageDisplay(); saveData(); } }); }); const slider=document.getElementById("fuelSlider"); if(slider) slider.addEventListener("input", handleFuelSlider); const mileageInput=document.getElementById("currentMileageInput"); if(mileageInput) mileageInput.addEventListener("change",()=>{ let val=parseFloat(mileageInput.value); if(!isNaN(val)&&val>=0){ currentMileage=val; updateMileageDisplay(); saveData(); } }); }
+    function initControls() {
+        document.querySelectorAll('.inc, .dec').forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                const target=btn.dataset.target;
+                const step=parseFloat(btn.dataset.step);
+                const min=parseFloat(btn.dataset.min)||0;
+                let input;
+                if(target==='currentMileage') input=document.getElementById("currentMileageInput");
+                else input=document.getElementById(target);
+                if(!input) return;
+                let val=parseFloat(input.value)||0;
+                if(btn.classList.contains('inc')) val+=step;
+                else val-=step;
+                if(val<min) val=min;
+                input.value = target==='currentMileage' ? Math.round(val) : val;
+                if(target==='currentMileage'){
+                    currentMileage = Math.round(val);
+                    updateMileageDisplay();
+                    saveData();
+                } else {
+                    let newVal = parseFloat(input.value);
+                    if(target === 'baseFuelRate') baseFuelRate = isNaN(newVal) ? 0 : newVal;
+                    else if(target === 'fuelPrice') fuelPrice = isNaN(newVal) ? 0 : newVal;
+                    else if(target === 'tankVolume') { tankVolume = isNaN(newVal) ? 0 : newVal; if(fuelRemaining > tankVolume) fuelRemaining = tankVolume; updateFuelDisplay(); }
+                    saveData();
+                }
+            });
+        });
+        const slider = document.getElementById("fuelSlider");
+        if(slider) slider.addEventListener("input", handleFuelSlider);
+        const mileageInput = document.getElementById("currentMileageInput");
+        if(mileageInput) mileageInput.addEventListener("change",()=>{
+            let val=parseFloat(mileageInput.value);
+            if(!isNaN(val)&&val>=0){
+                currentMileage = Math.round(val);
+                updateMileageDisplay();
+                saveData();
+            }
+        });
+        const fuelInput = document.getElementById("fuelRemainingInput");
+        if(fuelInput) fuelInput.addEventListener("change", setFuelFromInput);
+        const fuelPriceInput = document.getElementById("fuelPrice");
+        if(fuelPriceInput) fuelPriceInput.addEventListener("change",()=>{ let val=parseFloat(fuelPriceInput.value); fuelPrice = isNaN(val) ? 0 : Math.max(0,val); saveData(); });
+        const baseRateInput = document.getElementById("baseFuelRate");
+        if(baseRateInput) baseRateInput.addEventListener("change",()=>{ let val=parseFloat(baseRateInput.value); baseFuelRate = isNaN(val) ? 0 : Math.max(0,val); saveData(); });
+        const tankInput = document.getElementById("tankVolume");
+        if(tankInput) tankInput.addEventListener("change",()=>{ let val=parseFloat(tankInput.value); tankVolume = isNaN(val) ? 0 : Math.max(0,val); if(fuelRemaining > tankVolume) fuelRemaining = tankVolume; updateFuelDisplay(); saveData(); });
+    }
     document.getElementById("buildRouteBtn").addEventListener("click", buildRoute);
     document.getElementById("saveRouteBtn").addEventListener("click", saveCurrentRoute);
     document.getElementById("saveSettingsBtn").addEventListener("click", saveSettings);
